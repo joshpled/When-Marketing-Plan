@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>When — Marketing &amp; Monetization Strategy</title>
+<meta name="description" content="Getting 'When: Plans with Friends' to market with $0, a few weeks, and one developer.">
+<meta name="theme-color" content="#EEF1F8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="When — Marketing &amp; Monetization Strategy">
+<meta property="og:description" content="Zero-budget launch, monetization ranked, and the one build decision that outranks every campaign.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232233FF'/><rect x='7' y='7' width='7' height='7' rx='1.5' fill='%23fff' opacity='.45'/><rect x='18' y='7' width='7' height='7' rx='1.5' fill='%23fff' opacity='.45'/><rect x='7' y='18' width='7' height='7' rx='1.5' fill='%23fff' opacity='.45'/><rect x='18' y='18' width='7' height='7' rx='1.5' fill='%23fff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#11121A; --paper:#EEF1F8; --card:#FFFFFF;
+  --blue:#2233FF; --pink:#FF2D7A; --teal:#00A98F; --amber:#E07C00;
+  --muted:#61667C; --line:#D9DEEC; --accent:var(--blue);
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --pad:clamp(20px,4.5vw,64px);
+  --bar:46px;
+  --gap:clamp(12px,2vw,18px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--body);
+  -webkit-font-smoothing:antialiased;line-height:1.5;
+  overflow-x:hidden;
+}
+#deck{
+  height:100dvh;overflow-y:scroll;overflow-x:hidden;
+  scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;
+  scroll-padding-bottom:var(--bar);
+}
+.slide{
+  scroll-snap-align:start;scroll-snap-stop:always;
+  min-height:100dvh;width:100%;
+  padding:calc(var(--pad) + env(safe-area-inset-top)) var(--pad) calc(var(--bar) + var(--pad));
+  display:flex;flex-direction:column;justify-content:center;
+  border-bottom:1px solid transparent;
+}
+.inner{width:100%;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:var(--gap)}
+
+/* motion */
+.rise{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.3,1)}
+.slide.seen .rise{opacity:1;transform:none}
+.slide.seen .rise:nth-child(2){transition-delay:.06s}
+.slide.seen .rise:nth-child(3){transition-delay:.12s}
+.slide.seen .rise:nth-child(4){transition-delay:.18s}
+.slide.seen .rise:nth-child(5){transition-delay:.24s}
+.slide.seen .meter i{transform:scaleX(1)}
+.slide.seen .col{transform:scaleY(1)}
+.slide.seen .pt.us{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* type */
+.eyebrow{font-family:var(--mono);font-size:clamp(10px,2.4vw,12px);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.eyebrow b{color:var(--accent);font-weight:700}
+.chip{width:10px;height:10px;background:var(--accent);border-radius:2px;flex:none}
+h1{font-family:var(--display);font-size:clamp(3.4rem,16vw,7.5rem);line-height:.9;font-weight:800;letter-spacing:-.045em}
+h2{font-family:var(--display);font-size:clamp(1.65rem,5.6vw,3.05rem);line-height:1.04;font-weight:800;letter-spacing:-.03em;max-width:21ch;margin-top:.35em}
+h2 em{font-style:normal;color:var(--accent)}
+h3{font-family:var(--display);font-size:clamp(1rem,2.9vw,1.3rem);font-weight:700;line-height:1.18;letter-spacing:-.01em}
+p,li{font-size:clamp(.9rem,2.5vw,1rem)}
+.sub{font-size:clamp(.98rem,3vw,1.18rem);line-height:1.45;color:var(--muted);max-width:60ch}
+.hd-row{display:flex;justify-content:space-between;align-items:flex-end;gap:clamp(14px,3vw,34px);flex-wrap:wrap}
+.hd-row .sub{max-width:34ch}
+.foot-note{font-size:clamp(.72rem,2vw,.78rem);color:var(--muted);font-style:italic;line-height:1.45}
+
+/* grids */
+.cols{display:grid;gap:var(--gap)}
+.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.c4{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(15px,3vw,21px)}
+.card.k{border-top:5px solid var(--accent)}
+.card h3+p,.card p+p{margin-top:7px}
+.card p{color:var(--muted)}
+.card.dark{background:var(--ink);color:#fff;border:none}
+.card.dark h3{color:#fff}.card.dark p{color:#C3C9DD}
+.big{font-family:var(--display);font-size:clamp(2.4rem,9vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.big.sm{font-size:clamp(1.7rem,6vw,2.3rem)}
+.tag{font-family:var(--mono);font-size:clamp(9px,2.2vw,10px);letter-spacing:.11em;text-transform:uppercase;padding:4px 8px;border-radius:4px;background:var(--ink);color:#fff;display:inline-block;font-weight:700}
+.tag.g{background:var(--teal)}.tag.r{background:var(--pink)}.tag.a{background:var(--amber)}.tag.b{background:var(--blue)}
+.tag.o{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:400}
+.tag+h3{margin-top:11px}
+
+/* cover */
+.cover .inner{gap:clamp(18px,3vw,30px)}
+.cover-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(20px,4vw,44px);align-items:center}
+.kicker{font-family:var(--mono);font-size:clamp(10px,2.6vw,12px);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:clamp(1.05rem,3.6vw,1.35rem);line-height:1.35;margin-top:.7em;max-width:24ch}
+.und{background-image:linear-gradient(var(--blue),var(--blue));background-size:100% .38em;background-position:0 88%;background-repeat:no-repeat}
+.meta{display:flex;gap:clamp(16px,4vw,28px);margin-top:clamp(18px,4vw,30px);flex-wrap:wrap}
+.meta div{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.meta b{display:block;font-family:var(--body);font-size:clamp(.9rem,2.6vw,1rem);letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;margin-top:4px}
+
+/* availability grid */
+.avgrid{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,20px);box-shadow:0 18px 40px -26px rgba(17,18,26,.45)}
+.avgrid .hd{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+.avgrid .hd span{font-family:var(--mono);font-size:clamp(9px,2.2vw,10px);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.g{display:grid;gap:clamp(3px,.8vw,4px)}
+.g.g7{grid-template-columns:clamp(28px,7vw,42px) repeat(7,1fr)}
+.g.g5{grid-template-columns:26px repeat(5,1fr)}
+.g .lbl{font-family:var(--mono);font-size:clamp(7px,1.8vw,9px);color:var(--muted);display:flex;align-items:center}
+.g .day{font-family:var(--mono);font-size:clamp(7px,1.8vw,9px);color:var(--muted);text-align:center}
+.cell{aspect-ratio:2.1/1;min-height:13px;border-radius:3px;background:#E6EAF4}
+.cell.l1{background:#C3CBFF}.cell.l2{background:#8894FF}.cell.l3{background:#4A5AFF}
+.cell.hit{background:var(--blue);box-shadow:0 0 0 2px rgba(34,51,255,.25)}
+.legend{display:flex;gap:12px;margin-top:11px;font-family:var(--mono);font-size:clamp(8px,2vw,9px);color:var(--muted);flex-wrap:wrap}
+.legend b{display:inline-block;width:12px;height:9px;border-radius:2px;margin-right:4px}
+.avfoot{margin-top:13px;display:flex;align-items:center;gap:9px;font-size:clamp(.82rem,2.4vw,.9rem);font-weight:600;line-height:1.3}
+.avfoot .dot{width:9px;height:9px;background:var(--blue);border-radius:50%;flex:none}
+
+/* rank */
+.rank{display:flex;flex-direction:column;gap:8px}
+.rk{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 14px}
+.rk .n{font-family:var(--mono);font-weight:700;font-size:11px;color:#fff;background:var(--ink);width:24px;height:24px;border-radius:6px;display:grid;place-items:center}
+.rk.top .n{background:var(--blue)}
+.rk.no{opacity:.66;background:transparent}
+.rk .t{font-family:var(--display);font-weight:700;font-size:clamp(.95rem,2.9vw,1.06rem);line-height:1.2}
+.rk .d{font-size:clamp(.78rem,2.4vw,.84rem);color:var(--muted);margin-top:3px;line-height:1.35}
+.rk .m{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.4}
+.meter{height:7px;background:#E6EAF4;border-radius:4px;overflow:hidden;margin-top:9px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:4px;transform:scaleX(0);transform-origin:left;transition:transform .75s cubic-bezier(.2,.8,.3,1) .15s}
+@media(min-width:760px){
+  .rk{grid-template-columns:28px 1fr 140px 88px;gap:16px}
+  .meter{margin-top:0}
+  .rk .m{text-align:right}
+}
+
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:clamp(10px,3vw,26px);height:clamp(170px,34vw,250px)}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bar .v{font-family:var(--display);font-weight:800;font-size:clamp(1.05rem,4.4vw,1.75rem);margin-bottom:7px;white-space:nowrap}
+.bar .v small{font-size:.62em;color:var(--muted);font-weight:600}
+.bar .col{width:100%;background:var(--accent);border-radius:7px 7px 0 0;transform:scaleY(0);transform-origin:bottom;transition:transform .65s cubic-bezier(.2,.8,.3,1)}
+.bar:nth-child(2) .col{transition-delay:.09s}
+.bar:nth-child(3) .col{transition-delay:.18s}
+.bar:nth-child(4) .col{transition-delay:.27s}
+.bar .lb{font-size:clamp(.72rem,2.3vw,.85rem);font-weight:600;margin-top:9px;text-align:center;line-height:1.25}
+.bar .lb small{display:block;font-family:var(--mono);font-size:clamp(8px,1.9vw,10px);color:var(--muted);font-weight:400;margin-top:3px;line-height:1.3}
+
+/* table → cards on mobile */
+.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:clamp(.8rem,2.3vw,.88rem)}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px;font-weight:400;background:#F7F9FE}
+td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top;line-height:1.35}
+td.nm{font-family:var(--display);font-weight:700;font-size:clamp(.9rem,2.6vw,.98rem)}
+td.wk{color:var(--pink)}
+.rating{font-family:var(--mono);font-weight:700;font-size:.85em}
+@media(max-width:719px){
+  .tbl-wrap{background:none;border:none;border-radius:0}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  td{border:none;padding:5px 0}
+  td[data-l]::before{content:attr(data-l);display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  td.nm{font-size:1.1rem;padding-bottom:8px}
+}
+
+/* panes */
+.pane{border-radius:14px;padding:clamp(16px,3.2vw,22px);border:1px solid var(--line);background:var(--card)}
+.pane.yes{border-left:6px solid var(--teal)}
+.pane.gate{border-left:6px solid var(--blue)}
+.pane h3{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.pane ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.pane li{display:flex;gap:9px;align-items:flex-start;font-size:clamp(.88rem,2.6vw,.97rem);line-height:1.35}
+.pane li::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;background:var(--teal);margin-top:.5em}
+.pane.gate li::before{background:var(--blue)}
+.pane em{font-style:italic;color:var(--muted)}
+
+/* flow */
+.flow{display:flex;flex-direction:column;gap:8px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:center}
+.node .ic{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.node .tt{font-family:var(--display);font-weight:700;font-size:clamp(.95rem,2.8vw,1.04rem);line-height:1.2}
+.node .ss{font-size:clamp(.78rem,2.3vw,.84rem);color:var(--muted);margin-top:5px;line-height:1.35}
+.node.hero{border:2px solid var(--blue);box-shadow:0 12px 26px -20px rgba(34,51,255,.9)}
+.node.bad{border-color:var(--pink);background:#FFF5F9}
+.node.dim{opacity:.45}
+.arw{display:grid;place-items:center;color:#A9B1CC;font-size:16px;line-height:1}
+@media(min-width:760px){
+  .flow{flex-direction:row;align-items:stretch;gap:0}
+  .flow .node{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .arw{width:34px;flex:none}
+  .arw span{transform:rotate(-90deg);display:block}
+}
+
+/* timeline */
+.tl{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.it{border-top:3px solid var(--accent);padding-top:12px}
+.it .wk{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.it h3{margin-bottom:7px}
+.it ul{list-style:none;font-size:clamp(.78rem,2.3vw,.85rem);color:var(--muted);display:flex;flex-direction:column;gap:5px;line-height:1.35}
+.it li::before{content:"— ";color:#B4BCD4}
+
+/* map */
+.map{position:relative;width:100%;aspect-ratio:16/10;min-height:290px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.map .ax{position:absolute;background:var(--line)}
+.map .ax.h{left:7%;right:7%;top:50%;height:1px}
+.map .ax.v{top:7%;bottom:7%;left:50%;width:1px}
+.axl{position:absolute;font-family:var(--mono);font-size:clamp(8px,1.9vw,10px);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.zone{position:absolute;left:7%;bottom:8%;width:34%;height:38%;border:2px dashed rgba(34,51,255,.3);border-radius:12px}
+.pt{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.pt span{display:block;font-size:clamp(9px,2.2vw,12px);font-weight:600;margin-top:5px;white-space:nowrap}
+.pt i{display:block;width:11px;height:11px;border-radius:50%;background:#98A1BF;margin:0 auto}
+.pt.us{opacity:0;transform:translate(-50%,-50%) scale(.7);transition:all .5s cubic-bezier(.2,.9,.3,1.5) .4s}
+.pt.us i{width:20px;height:20px;background:var(--blue);box-shadow:0 0 0 7px rgba(34,51,255,.15)}
+.pt.us span{font-family:var(--display);font-weight:800;font-size:clamp(12px,3vw,16px);color:var(--blue)}
+
+/* aso */
+.field{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.field.ok{border-color:var(--teal);border-width:2px}
+.fl{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;flex-wrap:wrap}
+.fn{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.fc{font-family:var(--mono);font-size:10px;color:var(--teal)}
+.fc.old{color:var(--muted)}
+.fv{font-family:var(--display);font-weight:700;font-size:clamp(1rem,3.4vw,1.25rem);line-height:1.2;word-break:break-word}
+.fv.old{color:var(--muted)}
+.field p{font-size:clamp(.78rem,2.3vw,.85rem);color:var(--muted);margin-top:6px;line-height:1.35}
+.kw{font-family:var(--mono);font-size:clamp(.68rem,2.1vw,.75rem);line-height:2.1}
+.kw span{background:#E4E8FA;padding:3px 6px;border-radius:4px;margin-right:3px;display:inline-block}
+.fixline{margin-top:12px;font-size:clamp(.8rem,2.4vw,.86rem);background:#EDFAF7;border-radius:8px;padding:9px 11px;color:#065E4F;line-height:1.4}
+.fixline b{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* phones */
+.ph{background:var(--ink);border-radius:20px;padding:8px;box-shadow:0 18px 36px -28px rgba(17,18,26,.9)}
+.scr{background:#fff;border-radius:14px;min-height:230px;padding:13px;display:flex;flex-direction:column}
+.cap{font-family:var(--display);font-weight:800;font-size:clamp(.85rem,2.6vw,.95rem);line-height:1.15;margin-bottom:10px}
+.cap b{color:var(--blue)}
+.shotnote{margin-top:10px;font-size:clamp(.78rem,2.3vw,.85rem);color:var(--muted);line-height:1.4}
+.shotnote b{color:var(--ink);font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:3px}
+.rsvp{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.rsvp .row{background:#F0F2FA;border-radius:8px;padding:8px 10px;font-size:11px;display:flex;justify-content:space-between;align-items:center}
+.rsvp .row b{font-weight:600}
+.rsvp .row i{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700}
+.rsvp .cta{background:var(--blue);color:#fff;border-radius:8px;padding:9px;text-align:center;font-size:11px;font-weight:700;margin-top:4px}
+.plan{border:2px solid var(--blue);border-radius:11px;padding:11px}
+.plan .d{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em}
+.plan .t{font-family:var(--display);font-weight:800;font-size:14px;margin-top:4px}
+.faces{display:flex;margin-top:9px}
+.faces span{width:19px;height:19px;border-radius:50%;border:2px solid #fff;margin-left:-6px}
+.faces span:first-child{margin-left:0}
+
+/* risks */
+.risk{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pink);border-radius:12px;padding:14px 16px}
+.risk .code{font-family:var(--mono);font-size:9px;color:var(--pink);letter-spacing:.1em;margin-bottom:5px;line-height:1.4}
+.risk h3{font-size:clamp(.95rem,2.7vw,1.05rem);margin-bottom:5px}
+.risk p{font-size:clamp(.8rem,2.4vw,.86rem);color:var(--muted);line-height:1.4}
+.risk.amber{border-left-color:var(--amber)}
+.risk.amber .code{color:var(--amber)}
+
+/* stages */
+.stg{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stg .top{padding:13px 17px;color:#fff;background:var(--ink)}
+.stg.s0 .top{background:var(--blue)}.stg.s1 .top{background:var(--pink)}.stg.s2 .top{background:var(--teal)}
+.stg .top .w{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;opacity:.85}
+.stg .top .t{font-family:var(--display);font-weight:800;font-size:clamp(1rem,3vw,1.15rem);margin-top:2px}
+.stg ol{list-style:none;padding:14px 17px;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.stg li{counter-increment:s;font-size:clamp(.83rem,2.5vw,.9rem);line-height:1.35;display:flex;gap:9px}
+.stg li::before{content:counter(s);font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);flex:none;width:17px;height:17px;border:1px solid var(--line);border-radius:5px;display:grid;place-items:center;margin-top:2px}
+
+/* triggers */
+.trig{display:grid;grid-template-columns:1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 15px}
+.trig .if{font-family:var(--mono);font-size:clamp(.82rem,2.5vw,.9rem);font-weight:700}
+.trig .if em{font-style:normal;color:var(--pink)}
+.trig .if em.up{color:var(--teal)}
+.trig .then{font-size:clamp(.85rem,2.5vw,.93rem);line-height:1.35}
+.trig .ar{display:none;color:#A9B1CC;text-align:center}
+@media(min-width:760px){
+  .trig{grid-template-columns:minmax(160px,1fr) 26px 2fr;gap:14px;align-items:center}
+  .trig .ar{display:block}
+}
+
+/* steps list (close slide) */
+.steps{display:flex;flex-direction:column;gap:11px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .k{font-family:var(--mono);font-weight:700;font-size:11px;color:#fff;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;flex:none;margin-top:2px}
+.step .tt{font-family:var(--display);font-weight:700;font-size:clamp(.95rem,2.8vw,1.05rem)}
+.step .ss{font-size:clamp(.8rem,2.4vw,.87rem);color:var(--muted);line-height:1.35;margin-top:2px}
+
+/* nav bar */
+#bar{
+  position:fixed;left:0;right:0;bottom:0;height:var(--bar);z-index:40;
+  display:flex;align-items:center;gap:12px;padding:0 14px calc(env(safe-area-inset-bottom)/2) 14px;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+}
+#count{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;flex:none}
+#pips{display:flex;gap:2px;flex:1;min-width:0}
+#pips i{flex:1;height:8px;min-width:2px;border-radius:1.5px;background:var(--line);transition:background .25s,transform .25s;cursor:pointer}
+#pips i.done{background:#B4BCD6}
+#pips i.now{background:var(--ink);transform:scaleY(1.7)}
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid var(--line);border-radius:7px;padding:6px 10px;color:var(--ink);cursor:pointer;flex:none}
+.btn:active{background:var(--paper)}
+#hint{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.05em;display:none}
+@media(min-width:900px){#hint{display:block}}
+
+/* overview */
+#ov{position:fixed;inset:0;background:rgba(238,241,248,.98);z-index:60;display:none;padding:20px 16px calc(var(--bar) + 20px);overflow-y:auto}
+#ov.on{display:block}
+#ov h4{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+#ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+#ovg button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px;cursor:pointer;font-family:var(--body);transition:.15s}
+#ovg button:hover,#ovg button:focus-visible{border-color:var(--blue)}
+#ovg .i{font-family:var(--mono);font-size:10px;color:var(--muted)}
+#ovg .t{font-family:var(--display);font-weight:700;font-size:.82rem;margin-top:4px;line-height:1.2}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rise{opacity:1;transform:none;transition:none}
+  .meter i,.col{transition:none;transform:none}
+  .pt.us{opacity:1;transform:translate(-50%,-50%);transition:none}
+}
+</style>
+</head>
+<body>
+
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide cover" data-t="Cover" style="--accent:var(--blue)"><div class="inner">
+  <div class="cover-grid">
+    <div>
+      <div class="kicker rise">All Purpose Apps · Strategy · Aug 2026</div>
+      <h1 class="rise">When<span style="color:var(--blue)">.</span></h1>
+      <p class="lede rise">Getting <span class="und">Plans with Friends</span> to market with $0, a few weeks, and one developer.</p>
+      <div class="meta rise">
+        <div>Scope<b>Marketing &amp; money</b></div>
+        <div>Budget<b>$0 — organic</b></div>
+        <div>Window<b>Weeks, not months</b></div>
+      </div>
+    </div>
+    <div class="avgrid rise">
+      <div class="hd"><span>Sat 14 — who's free</span><span>4 friends</span></div>
+      <div class="g g7" id="heroGrid"></div>
+      <div class="legend"><span><b style="background:#E6EAF4"></b>nobody</span><span><b style="background:#8894FF"></b>some</span><span><b style="background:var(--blue)"></b>everyone</span></div>
+      <div class="avfoot"><span class="dot"></span>7pm works for all four → lock it in</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2 -->
+<section class="slide" data-t="Bottom line" style="--accent:var(--blue)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>The bottom line</div>
+    <h2>Three decisions carry <em>everything else</em>.</h2>
+  </div>
+  <div class="cols c3 rise">
+    <div class="card k" style="--accent:var(--blue)"><span class="tag b">Money</span><h3>Tip jar now. Subscription later.</h3><p>Ship v1 free with a tip jar. Add “When+” at $2.99–3.99/mo once real friend groups are active. Never charge for the invite.</p></div>
+    <div class="card k" style="--accent:var(--pink)"><span class="tag r">Position</span><h3>Own “when are we free.”</h3><p>Partiful does party pages. Apple Invites does one event. Nobody owns the recurring friend-availability layer.</p></div>
+    <div class="card k" style="--accent:var(--teal)"><span class="tag g">Growth</span><h3>A web RSVP beats any campaign.</h3><p>Friends must be able to say yes in a browser with no download. That build decision outranks every marketing tactic here.</p></div>
+  </div>
+  <div class="card dark rise" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+    <div class="big" style="color:#FFB43D;font-size:clamp(2rem,7vw,2.6rem)">$0</div>
+    <div style="flex:1;min-width:220px"><h3>Your scarcest resource isn't money — it's your evenings.</h3><p style="margin-top:5px">Everything here is ranked by return per hour of solo-dev time, not by reach.</p></div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section class="slide" data-t="Cold-start trap" style="--accent:var(--pink)"><div class="inner">
+  <div class="hd-row rise">
+    <div><div class="eyebrow"><span class="chip"></span>Risk #1 · <b>the whole game</b></div>
+    <h2>A coordination app is worth <em>nothing</em> to one person.</h2></div>
+    <p class="sub">Value only appears when the group shows up. Anything that slows a friend down doesn't just cost a conversion — it kills the network before it forms.</p>
+  </div>
+  <div class="flow rise">
+    <div class="node"><div class="ic">Step 1</div><div class="tt">Josh makes a plan</div><div class="ss">Value so far: zero</div></div>
+    <div class="arw"><span>→</span></div>
+    <div class="node"><div class="ic">Step 2</div><div class="tt">Shares one link</div><div class="ss">Into the group chat that already exists</div></div>
+    <div class="arw"><span>→</span></div>
+    <div class="node bad"><div class="ic">Step 3 · the wall</div><div class="tt">“Download to RSVP”</div><div class="ss">Most friends stop here. Plan dies.</div></div>
+    <div class="arw">✕</div>
+    <div class="node dim"><div class="ic">Step 4</div><div class="tt">Group is live</div><div class="ss">Never reached</div></div>
+  </div>
+  <div class="cols c2 rise">
+    <div class="card" style="border-left:5px solid var(--pink)"><h3>The Catch-22, stated plainly</h3><p>Howbout's own reply to invite-wall complaints admits they push friends to sign up at the start <em>because the app needs them onboarded</em>. The thing that makes the product work is the thing that makes people leave.</p></div>
+    <div class="card" style="border-left:5px solid var(--teal)"><h3>The way out</h3><p>Let people participate before they commit. RSVP first, account later, install only when they want their own calendar. Every leader here markets on “no app needed for guests.”</p></div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section class="slide" data-t="Monetization ranked" style="--accent:var(--blue)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>Monetization · all models pitched</div>
+    <h2>Ranked for <em>this</em> app, not for apps in general.</h2>
+  </div>
+  <div class="rank rise">
+    <div class="rk top"><div class="n">1</div><div><div class="t">Tip jar (consumable IAP)</div><div class="d">Zero network-effect risk. StoreKit 2, an afternoon of work. Do it at launch.</div></div><div class="meter"><i style="width:92%"></i></div><div class="m">low $ · no risk</div></div>
+    <div class="rk top"><div class="n">2</div><div><div class="t">Freemium “When+” subscription</div><div class="d">The proven model here — Howbout+ ~$3.99/mo, TimeTree ~$4.49/mo. Gate cosmetics, never coordination.</div></div><div class="meter"><i style="width:84%"></i></div><div class="m">$2.99–3.99/mo · 2–5% conv.</div></div>
+    <div class="rk"><div class="n">3</div><div><div class="t">Affiliate booking links</div><div class="d">After the group picks a time, suggest a venue. Adds value instead of taxing it.</div></div><div class="meter"><i style="width:58%;background:var(--teal)"></i></div><div class="m">tiny early · no risk</div></div>
+    <div class="rk"><div class="n">4</div><div><div class="t">Lifetime unlock, alongside the sub</div><div class="d">$14.99–24.99. Catches the subscription-fatigued. Good cash, no recurrence.</div></div><div class="meter"><i style="width:52%;background:var(--teal)"></i></div><div class="m">one-time</div></div>
+    <div class="rk no"><div class="n">5</div><div><div class="t">Sponsorships / B2B licensing</div><div class="d">Needs scale you don't have yet. Revisit at traction.</div></div><div class="meter"><i style="width:24%;background:#A9B1CC"></i></div><div class="m">later</div></div>
+    <div class="rk no"><div class="n">6</div><div><div class="t">Ads</div><div class="d">Pennies at your scale and hostile to the UX. Opt-in rewarded video only, if ever.</div></div><div class="meter"><i style="width:12%;background:var(--pink)"></i></div><div class="m">avoid</div></div>
+    <div class="rk no"><div class="n">7</div><div><div class="t">Paid upfront</div><div class="d">Kills downloads and virality on day one. Wrong model for a network product.</div></div><div class="meter"><i style="width:4%;background:var(--pink)"></i></div><div class="m">do not</div></div>
+  </div>
+</div></section>
+
+<!-- 5 -->
+<section class="slide" data-t="Conversion math" style="--accent:var(--blue)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>The math you're stuck with</div>
+    <h2>Hard paywalls convert <em>5× better</em>. You can't use one.</h2>
+  </div>
+  <div class="cols c2">
+    <div class="rise">
+      <div class="bars">
+        <div class="bar"><div class="v" style="color:#98A1BF">10.7%</div><div class="col" style="height:78%;background:#C3CBFF"></div><div class="lb">Hard paywall<small>not available to you</small></div></div>
+        <div class="bar"><div class="v" style="color:var(--blue)">2.1%</div><div class="col" style="height:16%"></div><div class="lb">Freemium<small>your realistic ceiling</small></div></div>
+      </div>
+      <p class="foot-note" style="margin-top:12px">Download-to-paid medians, RevenueCat State of Subscription Apps (115K+ apps). Wide spreads — directional only.</p>
+    </div>
+    <div class="rise" style="display:flex;flex-direction:column;gap:var(--gap)">
+      <div class="card" style="border-left:5px solid var(--blue)"><h3>What this actually means</h3><p>Plan around <strong>2%</strong>, not 10%. A social app can't gate the front door, so the high number is off the table by design.</p></div>
+      <div class="card"><h3>So the lever isn't conversion rate</h3><p>It's <strong>engaged group count</strong>. Two percent of a thriving network beats ten percent of nothing. Grow first, charge second.</p></div>
+      <div class="card dark"><h3>The trap to avoid</h3><p>Howbout paywalled custom colors and users complained in reviews. A bad gate costs ratings — and ratings feed App Store ranking.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6 -->
+<section class="slide" data-t="Why not ads" style="--accent:var(--amber)"><div class="inner">
+  <div class="hd-row rise">
+    <div><div class="eyebrow"><span class="chip"></span>Killing the ads idea early</div>
+    <h2>Ad money is <em>real</em>. It is not real <em>for you</em>.</h2></div>
+    <p class="sub">Headline eCPMs come from gaming apps with long sessions. A scheduling app opens for 40 seconds and closes.</p>
+  </div>
+  <div class="bars rise">
+    <div class="bar"><div class="v">$2.80</div><div class="col" style="height:14%;background:#FFD489"></div><div class="lb">Banner<small>eCPM</small></div></div>
+    <div class="bar"><div class="v">$4.80</div><div class="col" style="height:24%;background:#FFBB4D"></div><div class="lb">Interstitial<small>breaks your flow</small></div></div>
+    <div class="bar"><div class="v">$10.50</div><div class="col" style="height:53%;background:var(--amber)"></div><div class="lb">Rewarded<small>opt-in only</small></div></div>
+    <div class="bar"><div class="v" style="color:#98A1BF">$19.63</div><div class="col" style="height:100%;background:#E6EAF4"></div><div class="lb" style="color:var(--muted)">The quoted number<small>gaming only</small></div></div>
+  </div>
+  <div class="cols c3 rise">
+    <div class="card"><h3>At a few thousand DAU</h3><p>Low hundreds of dollars a month, best case.</p></div>
+    <div class="card"><h3>The hidden cost</h3><p>Ads in a coordination flow damage retention — and retention feeds ranking.</p></div>
+    <div class="card" style="border-left:5px solid var(--amber)"><h3>Verdict</h3><p>Not worth the SDK, the ATT prompt, or the privacy-label complexity. Skip it.</p></div>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section class="slide" data-t="Free vs gated" style="--accent:var(--teal)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>The most important product rule here</div>
+    <h2>Charge for <em>personal</em> value. Never for <em>shared</em> value.</h2>
+  </div>
+  <div class="cols c2 rise">
+    <div class="pane yes">
+      <h3><span class="tag g">Always free</span> the viral loop</h3>
+      <ul>
+        <li>Creating a hangout</li>
+        <li>Inviting friends &amp; sharing the link</li>
+        <li>RSVP — including for people without the app</li>
+        <li>“Find a time” availability overlay</li>
+        <li>Calendar sync &amp; notifications</li>
+        <li>Joining any group</li>
+      </ul>
+      <p style="margin-top:13px;font-size:.92rem">If a friend can't participate for free, the network never forms. Not negotiable.</p>
+    </div>
+    <div class="pane gate">
+      <h3><span class="tag b">Fair to gate</span> personal, post-activation</h3>
+      <ul>
+        <li>Themes, colors, GIFs — <em>carefully; reviewers noticed when Howbout did it</em></li>
+        <li>Unlimited groups beyond a free cap</li>
+        <li>Recurring plans</li>
+        <li>Advanced availability analytics</li>
+        <li>Larger group sizes</li>
+        <li>Widget customization &amp; early access</li>
+      </ul>
+      <p style="margin-top:13px;font-size:.92rem">All of these make an <em>existing</em> user's life nicer. None stop a new friend joining.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="slide" data-t="Apple's cut" style="--accent:var(--blue)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>Payment routing · 2026 status</div>
+    <h2>Take the <em>15%</em> and move on.</h2>
+  </div>
+  <div class="cols c3 rise">
+    <div class="card k" style="--accent:var(--teal)"><div class="big" style="color:var(--teal)">15%</div><h3 style="margin-top:9px">Small Business Program</h3><p>Automatic for new developers under $1M proceeds. Enroll in App Store Connect — it's a form, not a negotiation.</p></div>
+    <div class="card k" style="--accent:var(--amber)"><div class="big sm" style="color:var(--amber)">Unsettled</div><h3 style="margin-top:9px">External web checkout</h3><p>Post-Epic, US apps can link out with no anti-steering limits. But the 0%-commission remedy was reversed in part and remanded, and SCOTUS granted cert in June 2026.</p></div>
+    <div class="card k" style="--accent:var(--blue)"><div class="big sm" style="color:var(--blue)">Later</div><h3 style="margin-top:9px">When to revisit</h3><p>Build web checkout when subscription revenue is material — or when you near $1M and lose the 15% rate. Not now.</p></div>
+  </div>
+  <div class="card rise" style="border-left:5px solid var(--pink);display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <div style="font-family:var(--display);font-weight:800;font-size:1.05rem;color:var(--pink);flex:none">The point</div>
+    <p style="flex:1;min-width:240px">Chasing 15% while you have no subscribers is optimizing the wrong end of the funnel. Standard IAP, ship, revisit at revenue.</p>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section class="slide" data-t="Competitors" style="--accent:var(--pink)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>Who you're actually up against</div>
+    <h2>Everyone here is strong somewhere — and <em>weak in the same place</em>.</h2>
+  </div>
+  <div class="tbl-wrap rise">
+  <table>
+    <thead><tr><th>App</th><th>Positioning</th><th>Money</th><th>Scale / rating</th><th>Where it's weak</th></tr></thead>
+    <tbody>
+      <tr><td class="nm">Partiful</td><td data-l="Positioning">Gen Z party pages, playful</td><td data-l="Money">Free; ticket fees</td><td data-l="Scale"><span class="rating">4.9★</span> · 500k MAU Q1'25, +400% YoY</td><td class="wk" data-l="Weakness">Event-centric, not recurring. Phone-number RSVP friction.</td></tr>
+      <tr><td class="nm">Howbout</td><td data-l="Positioning">Friend-group shared calendar</td><td data-l="Money">Howbout+ ~$3.99/mo</td><td data-l="Scale"><span class="rating">4.8★</span> · 10M downloads (self-reported)</td><td class="wk" data-l="Weakness">Invite-wall backlash. Privacy complaints. Paywalled colors.</td></tr>
+      <tr><td class="nm">Apple Invites</td><td data-l="Positioning">Single events, Apple ecosystem</td><td data-l="Money">Needs iCloud+ to host</td><td data-l="Scale">Bundled, new</td><td class="wk" data-l="Weakness">Web RSVP forces guests into an iCloud account. iOS-host only.</td></tr>
+      <tr><td class="nm">Luma</td><td data-l="Positioning">Web-first events &amp; community</td><td data-l="Money">0–5% ticket fee</td><td data-l="Scale">Pro / tech audience</td><td class="wk" data-l="Weakness">Overkill for casual friend hangs.</td></tr>
+      <tr><td class="nm">TimeTree</td><td data-l="Positioning">Shared calendar, couples</td><td data-l="Money">Freemium + ads</td><td data-l="Scale"><span class="rating">4.7★</span> · Premium ~$4.49/mo</td><td class="wk" data-l="Weakness">Ads on free tier. Utility feel, not social.</td></tr>
+      <tr><td class="nm">Doodle / When2meet</td><td data-l="Positioning">One-off meeting polls</td><td data-l="Money">Freemium / free</td><td data-l="Scale">Web-first</td><td class="wk" data-l="Weakness">Not friend-native. Purely utilitarian.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="foot-note rise">Estimates: Partiful MAU via Sensor Tower; Howbout downloads company-reported and cross-platform. Not audited.</p>
+</div></section>
+
+<!-- 10 -->
+<section class="slide" data-t="The gap" style="--accent:var(--blue)"><div class="inner">
+  <div class="hd-row rise">
+    <div><div class="eyebrow"><span class="chip"></span>Positioning</div>
+    <h2>The empty quadrant is <em>casual + recurring</em>.</h2></div>
+    <p class="sub"><strong>“See when your friends are free and lock in the plan — no app required for them to say yes.”</strong></p>
+  </div>
+  <div class="map rise">
+    <div class="ax h"></div><div class="ax v"></div>
+    <div class="axl" style="top:2%;left:50%;transform:translateX(-50%)">One-off event</div>
+    <div class="axl" style="bottom:2%;left:50%;transform:translateX(-50%)">Recurring</div>
+    <div class="axl" style="left:0;top:50%;transform:translateY(-50%) rotate(-90deg)">Casual</div>
+    <div class="axl" style="right:0;top:50%;transform:translateY(-50%) rotate(90deg)">Formal</div>
+    <div class="zone"></div>
+    <div class="pt" style="left:31%;top:24%"><i></i><span>Partiful</span></div>
+    <div class="pt" style="left:47%;top:13%"><i></i><span>Apple Invites</span></div>
+    <div class="pt" style="left:70%;top:27%"><i></i><span>Luma</span></div>
+    <div class="pt" style="left:80%;top:44%"><i></i><span>Doodle</span></div>
+    <div class="pt" style="left:82%;top:70%"><i></i><span>When2meet</span></div>
+    <div class="pt" style="left:60%;top:76%"><i></i><span>TimeTree</span></div>
+    <div class="pt" style="left:38%;top:63%"><i></i><span>Howbout</span></div>
+    <div class="pt us" style="left:22%;top:82%"><i></i><span>When</span></div>
+  </div>
+</div></section>
+
+<!-- 11 -->
+<section class="slide" data-t="ASO fields" style="--accent:var(--teal)"><div class="inner">
+  <div class="hd-row rise">
+    <div><div class="eyebrow"><span class="chip"></span>ASO · free ranking, permanently</div>
+    <h2>Your title is <em>ranking real estate</em>. Don't waste it.</h2></div>
+    <p class="sub">2026 signals: title &gt; subtitle + keyword field &gt; install velocity, search conversion, ratings. Apple scores semantic relevance now, and screenshot captions are OCR-indexed.</p>
+  </div>
+  <div class="cols c2 rise">
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div class="field"><div class="fl"><span class="fn">Title — current</span><span class="fc old">24 / 30</span></div><div class="fv old">When: Plans with Friends</div></div>
+      <div class="field ok"><div class="fl"><span class="fn">Title — recommended</span><span class="fc">28 / 30 ✓</span></div><div class="fv">When: Group Plans &amp; Hangouts</div><p>Brand + core keyword. “Plans with Friends” reads nicely but ranks for less.</p></div>
+      <div class="field ok"><div class="fl"><span class="fn">Subtitle</span><span class="fc">26 / 30 ✓</span></div><div class="fv">Find when friends are free</div><p>Secondary keywords, zero repeats from the title.</p></div>
+    </div>
+    <div class="field">
+      <div class="fl"><span class="fn">Keyword field — 100 char</span><span class="fc">no spaces, no repeats ✓</span></div>
+      <div class="kw"><span>hangout</span><span>schedule</span><span>group</span><span>meetup</span><span>calendar</span><span>availability</span><span>free time</span><span>coordinate</span><span>rsvp</span><span>catch up</span><span>friends</span><span>plan</span><span>social</span><span>invite</span><span>when2meet</span></div>
+      <h3 style="margin-top:15px;font-size:.98rem">What people actually type</h3>
+      <p style="line-height:1.6">“plans with friends” · “group scheduling” · “when are we free” · “hangout planner” · “shared calendar friends” · “find a time” · “group availability” · “meetup planner”</p>
+      <div class="fixline"><b>Also do</b>Run free Product Page Optimization A/B tests on icon and screenshot order. Build one Custom Product Page per keyword theme — they surface in organic search now.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 12 -->
+<section class="slide" data-t="Screenshots" style="--accent:var(--blue)"><div class="inner">
+  <div class="hd-row rise">
+    <div><div class="eyebrow"><span class="chip"></span>Store page</div>
+    <h2>The first three screenshots do <em>all</em> the work.</h2></div>
+    <p class="sub">Bold captions — Apple's OCR reads them. 6.9" iPhone at 1320 × 2868px.</p>
+  </div>
+  <div class="cols c3 rise">
+    <div>
+      <div class="ph"><div class="scr">
+        <div class="cap">See when <b>everyone's</b> free</div>
+        <div class="g g5" id="shotGrid"></div>
+      </div></div>
+      <p class="shotnote"><b>Shot 1 · the aha</b>The availability overlay. The product in one image — lead with it, not a logo.</p>
+    </div>
+    <div>
+      <div class="ph"><div class="scr">
+        <div class="cap">They RSVP in one tap — <b>no app needed</b></div>
+        <div class="rsvp">
+          <div class="row"><b>Maya</b><i style="color:var(--teal)">GOING</i></div>
+          <div class="row"><b>Devon</b><i style="color:var(--teal)">GOING</i></div>
+          <div class="row"><b>Sam</b><i style="color:var(--amber)">MAYBE</i></div>
+          <div class="cta">Share link</div>
+        </div>
+      </div></div>
+      <p class="shotnote"><b>Shot 2 · the differentiator</b>Say the quiet part loud. Competitors can't credibly claim this line.</p>
+    </div>
+    <div>
+      <div class="ph"><div class="scr">
+        <div class="cap">Locked in and <b>on your calendar</b></div>
+        <div class="rsvp">
+          <div class="plan">
+            <div class="d">SAT 14 · 7:00 PM</div>
+            <div class="t">Dinner, finally</div>
+            <div class="faces"><span style="background:var(--pink)"></span><span style="background:var(--teal)"></span><span style="background:var(--amber)"></span><span style="background:var(--blue)"></span></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);text-align:center">Added to Calendar · 4 going</div>
+        </div>
+      </div></div>
+      <p class="shotnote"><b>Shot 3 · the payoff</b>The plan actually happening. Close the loop the first two opened.</p>
+    </div>
+  </div>
+  <p class="foot-note rise">Preview video: 15–30s, problem → solution (group-chat chaos → pick a time → done). Muted-first — captions carry it.</p>
+</div></section>
+
+<!-- 13 -->
+<section class="slide" data-t="Launch playbook" style="--accent:var(--amber)"><div class="inner">
+  <div class="hd-row rise">
+    <div><div class="eyebrow"><span class="chip"></span>Zero-budget playbook</div>
+    <h2>Launch is a <em>five-week</em> sequence, not a day.</h2></div>
+    <p class="sub">The two highest-value moves — Apple's featuring nomination and press outreach — both need weeks of lead time.</p>
+  </div>
+  <div class="tl rise">
+    <div class="it" style="--accent:var(--blue)"><div class="wk">Week −4</div><h3>Foundations</h3><ul><li>Fix permission strings</li><li>Build web RSVP + universal link</li><li>Ship the tip jar</li><li>Start build-in-public</li></ul></div>
+    <div class="it" style="--accent:var(--blue)"><div class="wk">Week −3</div><h3>Submit the ask</h3><ul><li><strong>Apple Featuring Nomination</strong> — needs 3+ weeks</li><li>Attach press kit + video</li><li>Lock ASO metadata</li></ul></div>
+    <div class="it" style="--accent:var(--amber)"><div class="wk">Week −2</div><h3>Assets</h3><ul><li>Screenshots &amp; description</li><li>Waitlist page live</li><li>Demo account for review</li></ul></div>
+    <div class="it" style="--accent:var(--amber)"><div class="wk">Week −1</div><h3>Warm the room</h3><ul><li>TikTok 3–5×/week</li><li>Draft press emails</li><li>Line up 30–50 DMs</li></ul></div>
+    <div class="it" style="--accent:var(--pink)"><div class="wk">Week 0 → +2</div><h3>Go</h3><ul><li>Product Hunt (weekend)</li><li>9to5Mac + Indie Dev Monday</li><li>Reddit, one shot each</li><li>Answer every comment</li></ul></div>
+  </div>
+  <div class="card dark rise" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    <div style="font-family:var(--mono);font-size:10px;letter-spacing:.13em;color:#FFB43D;flex:none">MOST INDIES SKIP THIS</div>
+    <p style="flex:1;min-width:240px">The App Store featuring nomination is a free form in App Store Connect, open up to three months out. Twenty minutes, and it's the largest organic install event available to a solo dev. Submit before final polish.</p>
+  </div>
+</div></section>
+
+<!-- 14 -->
+<section class="slide" data-t="Channel odds" style="--accent:var(--pink)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>Channels · honest odds</div>
+    <h2>Spend your hours where indies <em>actually</em> get covered.</h2>
+  </div>
+  <div class="cols c3 rise">
+    <div class="card k" style="--accent:var(--teal)"><span class="tag g">Good odds</span>
+      <ul style="list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:.92rem;line-height:1.35">
+        <li><strong>9to5Mac Indie App Spotlight</strong><br><span style="color:var(--muted);font-size:.85rem">michaelb@9to5mac.com — a weekly column that exists for exactly this</span></li>
+        <li><strong>Indie Dev Monday</strong><br><span style="color:var(--muted);font-size:.85rem">“Look at Me” form. Easy inclusion for new indie apps.</span></li>
+        <li><strong>Free directories</strong><br><span style="color:var(--muted);font-size:.85rem">BetaList, Launching Next, AlternativeTo, Peerlist, Slant</span></li>
+      </ul></div>
+    <div class="card k" style="--accent:var(--amber)"><span class="tag a">Worth a shot</span>
+      <ul style="list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:.92rem;line-height:1.35">
+        <li><strong>MacStories / The Sweet Setup</strong><br><span style="color:var(--muted);font-size:.85rem">Needs polish and a story. desk@blancmedia.org</span></li>
+        <li><strong>AppAdvice</strong><br><span style="color:var(--muted);font-size:.85rem">Low effort, quick shot</span></li>
+        <li><strong>iOS Dev Weekly</strong><br><span style="color:var(--muted);font-size:.85rem">Only lands with a <em>technical</em> post — “how I built the App Clip RSVP flow solo”</span></li>
+        <li><strong>Show HN</strong><br><span style="color:var(--muted);font-size:.85rem">Lead with the solo-dev angle</span></li>
+      </ul></div>
+    <div class="card k" style="--accent:var(--pink)"><span class="tag r">Don't plan around it</span>
+      <ul style="list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:.92rem;line-height:1.35">
+        <li><strong>TechCrunch</strong><br><span style="color:var(--muted);font-size:.85rem">Very low without funding or traction</span></li>
+        <li><strong>Cult of Mac / iMore / MacRumors</strong><br><span style="color:var(--muted);font-size:.85rem">Low without a news hook</span></li>
+        <li><strong>Daring Fireball</strong><br><span style="color:var(--muted);font-size:.85rem">Uncontrollable. Nice if it happens.</span></li>
+        <li><strong>r/apple, r/apps, r/android</strong><br><span style="color:var(--muted);font-size:.85rem">No promo allowed. Don't get banned.</span></li>
+      </ul></div>
+  </div>
+  <div class="card rise" style="border-left:5px solid var(--blue)"><h3>Reddit, precisely</h3>
+    <p style="margin-top:6px"><strong>r/SideProject</strong> — self-promo welcome, post the build story. <strong>r/iosapps</strong> — allowed but <em>once per developer per 30 days</em>, so spend it on launch day. <strong>r/iOSProgramming</strong> — technical angle. <strong>r/apphookup</strong> — needs a discount hook. Plus niche subs where your users live: productivity, city and college communities. Always disclose you're the developer.</p></div>
+</div></section>
+
+<!-- 15 -->
+<section class="slide" data-t="Short-form video" style="--accent:var(--pink)"><div class="inner">
+  <div class="hd-row rise">
+    <div><div class="eyebrow"><span class="chip"></span>Highest-leverage $0 channel</div>
+    <h2>TikTok rewards <em>completion</em>, not followers.</h2></div>
+    <p class="sub">Howbout grew on TikTok. A small account reaches the same feed as a big one. Post 3–5× a week, let data pick the winner.</p>
+  </div>
+  <div class="cols c4 rise">
+    <div class="card k" style="--accent:var(--pink)"><span class="tag r">Format 01</span><h3>Problem demo</h3><p>Planning in the group chat vs. in When. Side by side. The chaos sells it.</p></div>
+    <div class="card k" style="--accent:var(--pink)"><span class="tag r">Format 02</span><h3>Before / after</h3><p>47 unread messages, still no plan → one screen, everyone's free Saturday.</p></div>
+    <div class="card k" style="--accent:var(--pink)"><span class="tag r">Format 03</span><h3>Build in public</h3><p>Solo dev, second job, shipping anyway. People root for the person, then download the app.</p></div>
+    <div class="card k" style="--accent:var(--pink)"><span class="tag r">Format 04</span><h3>Relatable friendship</h3><p>“We've been saying we'll hang out since March.” No product for 4 seconds. Then the fix.</p></div>
+  </div>
+  <div class="cols c2 rise">
+    <div class="card" style="border-left:5px solid var(--teal)"><h3>Rule</h3><p>Validate organically before spending anything. Use attributed links so you know which format converts, not just which got views.</p></div>
+    <div class="card" style="border-left:5px solid var(--blue)"><h3>Launch day, hour by hour</h3><p>Product Hunt live 12:01am PT → warm audience in the first hour → 30–50 personal DMs (worth roughly 100 upvotes) → press emails → reply to every comment all day → post a “we're live” video.</p></div>
+  </div>
+</div></section>
+
+<!-- 16 -->
+<section class="slide" data-t="Invite flow" style="--accent:var(--teal)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>The build decision that outranks marketing</div>
+    <h2>One link. Two doors. <em>No dead ends.</em></h2>
+  </div>
+  <div class="rise">
+    <div class="node hero" style="max-width:380px;margin:0 auto"><div class="ic">One universal link</div><div class="tt">when.app/p/dinner-sat</div><div class="ss">Plain https on your domain + AASA file. Open Graph tags so it previews in iMessage.</div></div>
+    <div style="text-align:center;color:#A9B1CC;font-size:18px;margin:10px 0">↓</div>
+    <div class="cols c2">
+      <div class="card" style="border-top:5px solid var(--blue)"><span class="tag b">Has the app</span><h3>Opens straight to the plan</h3><p>Deep link lands on the right hangout. Deferred deep linking for post-install context — budget 15–25% loss after ATT.</p></div>
+      <div class="card" style="border-top:5px solid var(--teal)"><span class="tag g">Doesn't have the app</span><h3>RSVPs in the browser. Immediately.</h3><p>Name, optional email, done. <strong>No forced phone verification. No account wall.</strong> Upsell the app <em>after</em> they've said yes.</p></div>
+    </div>
+  </div>
+  <div class="cols c3 rise">
+    <div class="card"><h3>Share via the system sheet</h3><p>Don't reinvent it. Links get pasted into group chats that already exist — that IS your distribution.</p></div>
+    <div class="card"><h3>Consider an App Clip</h3><p>≤15MB for physical/QR invocation. RSVP with no App Store trip. Hand the invocation URL to the full app yourself — it isn't automatic.</p></div>
+    <div class="card" style="border-left:5px solid var(--pink)"><h3>Frame invites as benefit</h3><p>“Get everyone's availability,” not “invite friends.” A cosmetic reward at 3 joins is fine. Gating function is not.</p></div>
+  </div>
+</div></section>
+
+<!-- 17 -->
+<section class="slide" data-t="Retention bar" style="--accent:var(--blue)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>The bar to measure against</div>
+    <h2>Know your number <em>before</em> you spend an hour on growth.</h2>
+  </div>
+  <div class="cols c2">
+    <div class="rise">
+      <div class="bars">
+        <div class="bar"><div class="v">40%<small> / 25%</small></div><div class="col" style="height:80%"></div><div class="lb">Day 1<small>top quartile / median</small></div></div>
+        <div class="bar"><div class="v">20%<small> / 12%</small></div><div class="col" style="height:40%"></div><div class="lb">Day 7<small>the habit signal</small></div></div>
+        <div class="bar"><div class="v">10%<small> / 6%</small></div><div class="col" style="height:20%"></div><div class="lb">Day 30<small>top quartile / median</small></div></div>
+      </div>
+      <p class="foot-note" style="margin-top:12px">Cross-industry medians (Adjust, Adapty, AppsFlyer). Wide spreads — a bar, not a promise.</p>
+    </div>
+    <div class="rise" style="display:flex;flex-direction:column;gap:var(--gap)">
+      <div class="card" style="border-left:5px solid var(--pink)"><h3>If D7 is under 10%</h3><p><strong>Stop all marketing.</strong> Fix onboarding and retention. Filling a leaky bucket with your only free evenings is the most expensive mistake available to you.</p></div>
+      <div class="card" style="border-left:5px solid var(--teal)"><h3>The upside case</h3><p>Products that onboard a <em>full group</em> — not one user — reach D30 of 15–20%. Group activation is the metric, not installs.</p></div>
+      <div class="card"><h3>Also instrument</h3><p>Invite-acceptance rate and K-factor. Even K = 0.5 (100 users bringing 50 friends) is real compounding at zero cost.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 18 -->
+<section class="slide" data-t="Review landmines" style="--accent:var(--pink)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>App Review · solo-dev landmines</div>
+    <h2>You ask for <em>Contacts and Calendar</em>. That's the risky pair.</h2>
+  </div>
+  <div class="cols c2 rise">
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div class="risk">
+        <div class="code">GUIDELINE 5.1.1 · YOUR #1 REJECTION RISK</div>
+        <h3>Purpose strings must explain and give an example</h3>
+        <p>Apple tightened automated purpose-string checks in 2026 and rejects permissions the app doesn't visibly use.</p>
+        <div class="fixline"><b>Fix</b>“When uses your contacts so you can invite friends to plans — e.g. tap a friend to add them to a hangout.” Ask just-in-time, at the feature, never on launch.</div>
+      </div>
+      <div class="risk">
+        <div class="code">GUIDELINE 5.1.2</div>
+        <h3>Don't collect third-party contact data without consent</h3>
+        <p>Uploading contacts to Supabase to match friends is a serious rejection risk.</p>
+        <div class="fixline"><b>Fix</b>Match on-device, or hash with explicit consent.</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div class="risk">
+        <div class="code">GUIDELINE 4.2 · MINIMUM FUNCTIONALITY</div>
+        <h3>An empty social app looks “incomplete”</h3>
+        <p>A reviewer with no friends in the app sees a blank product.</p>
+        <div class="fixline"><b>Fix</b>Populate a demo experience and supply a demo account in the review notes.</div>
+      </div>
+      <div class="risk">
+        <div class="code">PRIVACY LABEL &amp; 5.1.1(v)</div>
+        <h3>Label must match actual behaviour</h3>
+        <p>Declare Contacts, Calendar, and any Supabase identifiers accurately. Require an account? You must offer in-app deletion.</p>
+      </div>
+      <div class="risk amber">
+        <div class="code">THE UNGLAMOROUS ONES</div>
+        <h3>What actually burns first launches</h3>
+        <p>A broken invite link on launch day. A missing privacy policy URL. TestFlight-to-production config drift. No reviewer credentials for a login-gated app.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 19 -->
+<section class="slide" data-t="Timing" style="--accent:var(--amber)"><div class="inner">
+  <div class="hd-row rise">
+    <div><div class="eyebrow"><span class="chip"></span>Seasonality</div>
+    <h2>Ship <em>before</em> a planning surge, not during one.</h2></div>
+    <p class="sub">Timing matters for a “make plans” app. But don't delay shipping to chase a window — arrive early and debugged.</p>
+  </div>
+  <div class="cols c4 rise">
+    <div class="card k" style="--accent:#E6EAF4"><span class="tag o">Summer</span><h3>Trips &amp; camping</h3><p>A use case Howbout reviewers name directly. Steady, not peak.</p></div>
+    <div class="card k" style="--accent:var(--amber)"><span class="tag a">Early fall · Sept</span><h3>The regroup</h3><p><strong>Peak intent.</strong> Back to school, post-grad, new cities — Partiful's core moment.</p></div>
+    <div class="card k" style="--accent:var(--amber)"><span class="tag a">Nov–Dec</span><h3>“When can we all meet up?”</h3><p>Holiday coordination. High volume, high urgency.</p></div>
+    <div class="card k" style="--accent:var(--amber)"><span class="tag a">January</span><h3>New year, new intentions</h3><p>“We should hang out more” season. Fresh-start energy.</p></div>
+  </div>
+  <div class="card dark rise" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+    <div style="font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,3.6vw,1.35rem);color:#FFB43D;flex:none;max-width:12ch;line-height:1.1">Read this as a deadline</div>
+    <p style="flex:1;min-width:240px">Launching in weeks puts you just ahead of the September regroup. Good timing — <strong>if</strong> the invite flow and permission strings are done. Arriving mid-surge with a broken RSVP link wastes the one free tailwind you get.</p>
+  </div>
+</div></section>
+
+<!-- 20 -->
+<section class="slide" data-t="Do this next" style="--accent:var(--blue)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>The prioritized list</div>
+    <h2>Do these in order. <em>Don't skip stage 0.</em></h2>
+  </div>
+  <div class="cols c3 rise">
+    <div class="stg s0"><div class="top"><div class="w">Stage 0 · this week</div><div class="t">Before you submit</div></div>
+      <ol>
+        <li>Fix Contacts + Calendar purpose strings with concrete examples. Requests just-in-time.</li>
+        <li><strong>Build the web RSVP fallback + universal link.</strong> More important than any tactic here.</li>
+        <li>Ship the tip jar. Enroll in the Small Business Program.</li>
+        <li>Finalize ASO: title with a core keyword, keyword field packed, first three screenshots nailed.</li>
+        <li>Demo account, reviewer notes, privacy label that matches reality.</li>
+      </ol></div>
+    <div class="stg s1"><div class="top"><div class="w">Stage 1 · weeks 0–2</div><div class="t">Launch</div></div>
+      <ol>
+        <li>Submit the Apple Featuring Nomination — 3+ weeks ahead, before final polish.</li>
+        <li>Email 9to5Mac. Submit to Indie Dev Monday.</li>
+        <li>Reddit: r/SideProject, then r/iosapps (one shot in 30 days), then niche subs.</li>
+        <li>TikTok 3–5×/week — problem demo and build-in-public.</li>
+        <li>Product Hunt on a weekend for the badge. 30–50 personal DMs.</li>
+      </ol></div>
+    <div class="stg s2"><div class="top"><div class="w">Stage 2 · months 1–3</div><div class="t">Turn it on</div></div>
+      <ol>
+        <li>Instrument D1/D7/D30, invite acceptance, K-factor.</li>
+        <li>Ship “When+” at $2.99–3.99/mo or $19.99/yr — cosmetics and power features only.</li>
+        <li>Add a lifetime unlock alongside it.</li>
+        <li>Layer affiliate booking links into the “decide where” step.</li>
+        <li>Run Product Page Optimization tests once you have traffic.</li>
+      </ol></div>
+  </div>
+</div></section>
+
+<!-- 21 -->
+<section class="slide" data-t="Change the plan when…" style="--accent:var(--teal)"><div class="inner">
+  <div class="rise">
+    <div class="eyebrow"><span class="chip"></span>Decide now, so you don't have to decide later</div>
+    <h2>The numbers that <em>change the plan</em>.</h2>
+  </div>
+  <div class="rise" style="display:flex;flex-direction:column;gap:9px">
+    <div class="trig"><div class="if">D7 <em>&lt; 10%</em></div><div class="ar">→</div><div class="then"><strong>Stop marketing entirely.</strong> Fix retention and onboarding. Nothing else matters until this moves.</div></div>
+    <div class="trig"><div class="if">K-factor <em>&lt; 0.5</em></div><div class="ar">→</div><div class="then">The invite flow is broken, not the funnel. Simplify RSVP and strengthen the web fallback before any growth spend.</div></div>
+    <div class="trig"><div class="if">TikTok drives <em class="up">installs</em></div><div class="ar">→</div><div class="then">Double down hard. Highest-leverage free channel and the one with real variance.</div></div>
+    <div class="trig"><div class="if">Sub conversion <em class="up">&gt; 3–4%</em></div><div class="ar">→</div><div class="then">Raise the price or add a lifetime tier. You're underpriced.</div></div>
+    <div class="trig"><div class="if">Sub conversion <em>&lt; 1%</em></div><div class="ar">→</div><div class="then">The gated features aren't compelling. Re-examine what's behind the paywall — don't add more gates.</div></div>
+    <div class="trig"><div class="if">Nearing <em class="up">$1M</em></div><div class="ar">→</div><div class="then">You exit the Small Business Program and the rate goes to 30%. Now external web checkout is worth building — if the Epic remedy has settled.</div></div>
+  </div>
+  <p class="foot-note rise">Vendor medians with wide spreads. Post-Epic payment rules are US-only and still on appeal — verify guidelines before building external checkout.</p>
+</div></section>
+
+<!-- 22 -->
+<section class="slide" data-t="Close" style="--accent:var(--blue)"><div class="inner">
+  <div class="cover-grid">
+    <div>
+      <div class="eyebrow rise"><span class="chip"></span>If you remember one slide</div>
+      <h2 class="rise" style="font-size:clamp(1.9rem,6.4vw,3.3rem);max-width:16ch">Build the door before you invite anyone through it.</h2>
+      <p class="sub rise" style="margin-top:.8em">Marketing gets a person to the App Store. The web RSVP gets their <em>whole friend group</em> into the product. Only one of those compounds — and it's a build task, not a campaign.</p>
+      <div class="rise" style="display:flex;gap:9px;margin-top:22px;flex-wrap:wrap">
+        <span class="tag b">Free at the door</span><span class="tag g">Charge for comfort</span><span class="tag a">Ship before September</span>
+      </div>
+    </div>
+    <div class="avgrid rise">
+      <div class="hd"><span>The whole strategy</span><span>3 moves</span></div>
+      <div class="steps">
+        <div class="step"><span class="k" style="background:var(--blue)">1</span><div><div class="tt">Remove the friction</div><div class="ss">Web RSVP, just-in-time permissions, no account wall</div></div></div>
+        <div class="step"><span class="k" style="background:var(--pink)">2</span><div><div class="tt">Get found for free</div><div class="ss">ASO, Apple featuring nomination, 9to5Mac, Reddit, TikTok</div></div></div>
+        <div class="step"><span class="k" style="background:var(--teal)">3</span><div><div class="tt">Charge only once it works</div><div class="ss">Tip jar now, When+ at real engagement, affiliates alongside</div></div></div>
+      </div>
+      <div class="avfoot" style="border-top:1px solid var(--line);padding-top:13px;margin-top:15px"><span class="dot"></span>When · All Purpose Apps · Aug 2026</div>
+    </div>
+  </div>
+</div></section>
+
+</main>
+
+<nav id="bar">
+  <span id="count">01/22</span>
+  <div id="pips"></div>
+  <button class="btn" id="ovBtn" aria-label="Slide index">Index</button>
+  <span id="hint">← → · O</span>
+</nav>
+
+<div id="ov" role="dialog" aria-label="Slide index" aria-modal="true">
+  <h4>All slides — tap to jump</h4>
+  <div id="ovg"></div>
+</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var pips=document.getElementById('pips');
+  var count=document.getElementById('count');
+  var ov=document.getElementById('ov');
+  var ovg=document.getElementById('ovg');
+  var ovBtn=document.getElementById('ovBtn');
+  var cur=0, total=slides.length;
+
+  function grid(el,rows,cols,hitR,hitC){
+    if(!el) return;
+    var days=['M','T','W','T','F','S','S'], times=['5','6','7','8','9','10'];
+    var pat=[[0,1,0,2,1,3,1],[1,0,2,1,3,2,2],[0,2,1,3,2,4,3],[2,1,3,2,1,3,2],[1,0,1,1,2,2,1],[0,1,0,1,1,1,0]];
+    var h='<div></div>';
+    for(var d=0;d<cols;d++) h+='<div class="day">'+days[d]+'</div>';
+    for(var r=0;r<rows;r++){
+      h+='<div class="lbl">'+times[r]+'pm</div>';
+      for(var c=0;c<cols;c++){
+        var l=pat[r%6][c%7], cls=l===0?'':(l===1?'l1':(l===2?'l2':'l3'));
+        if(r===hitR&&c===hitC) cls='hit';
+        h+='<div class="cell '+cls+'"></div>';
+      }
+    }
+    el.innerHTML=h;
+  }
+  grid(document.getElementById('heroGrid'),6,7,2,5);
+  grid(document.getElementById('shotGrid'),6,5,2,3);
+
+  slides.forEach(function(s,n){
+    var p=document.createElement('i');
+    p.addEventListener('click',function(){go(n);});
+    pips.appendChild(p);
+    var b=document.createElement('button');
+    b.innerHTML='<span class="i">'+String(n+1).padStart(2,'0')+'</span><span class="t">'+(s.dataset.t||'')+'</span>';
+    b.addEventListener('click',function(){go(n);setOv(false);});
+    ovg.appendChild(b);
+  });
+  var dots=pips.querySelectorAll('i');
+
+  function mark(n){
+    cur=n;
+    dots.forEach(function(d,k){d.className=k===n?'now':(k<n?'done':'');});
+    count.textContent=String(n+1).padStart(2,'0')+'/'+String(total).padStart(2,'0');
+    if(history.replaceState) history.replaceState(null,'','#'+(n+1));
+  }
+  function go(n){
+    n=Math.max(0,Math.min(total-1,n));
+    slides[n].scrollIntoView({behavior:'smooth',block:'start'});
+    mark(n);
+  }
+  function setOv(on){ov.classList.toggle('on',on===undefined?!ov.classList.contains('on'):on);}
+  ovBtn.addEventListener('click',function(){setOv();});
+
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('seen');
+        if(e.intersectionRatio>0.5) mark(slides.indexOf(e.target));
+      }
+    });
+  },{threshold:[0.25,0.55]});
+  slides.forEach(function(s){io.observe(s);});
+
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){e.preventDefault();go(cur+1);}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){e.preventDefault();go(cur-1);}
+    else if(k==='Home'){e.preventDefault();go(0);}
+    else if(k==='End'){e.preventDefault();go(total-1);}
+    else if(k.toLowerCase()==='o'){setOv();}
+    else if(k==='Escape'){setOv(false);}
+    else if(k.toLowerCase()==='f'){
+      if(!document.fullscreenElement){(document.documentElement.requestFullscreen||function(){}).call(document.documentElement);}
+      else document.exitFullscreen();
+    }
+  });
+
+  var start=parseInt((location.hash||'').replace('#',''),10);
+  if(start>0&&start<=total){ setTimeout(function(){slides[start-1].scrollIntoView({block:'start'});mark(start-1);},60); }
+  else mark(0);
+  slides[0].classList.add('seen');
+})();
+</script>
+</body>
+</html>
